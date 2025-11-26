@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The School Garden Project - Mr. Alaa Al-Naggar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #065f46 0%, #34d399 100%); /* Green Theme */
+            min-height: 100vh;
+            color: #1f2937;
+        }
+        .ar-font {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .animate-pop {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 4px solid #f59e0b; /* Golden Border */
+        }
+        input[type="text"] {
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #064e3b; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f59e0b; 
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97706; 
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Intro Overlay -->
+    <div id="intro-overlay" class="fixed inset-0 z-50 bg-gray-900 flex flex-col items-center justify-center text-white text-center p-4">
+        <h1 class="text-5xl md:text-7xl font-bold mb-4 text-green-400 tracking-wider">MR. ALAA AL-NAGGAR</h1>
+        <h2 class="text-3xl md:text-5xl mb-6 font-semibold">The School Garden Project</h2>
+        <div class="text-xl md:text-2xl mb-8 font-mono bg-green-800 px-8 py-3 rounded-full border-2 border-green-400 shadow-lg">01500073600</div>
+        <p class="text-lg md:text-xl italic mb-4 text-gray-300 ar-font">ذاكر - راجع - واعرف درجتك الكترونيا</p>
+        <p class="text-lg md:text-xl italic mb-10 text-gray-400">Thanks to Mr. Mahmoud El-Zaidi</p>
+        <div id="countdown" class="text-9xl font-bold text-yellow-500 animate-pulse">3</div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div id="celebration-overlay" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center text-center p-4 backdrop-blur-sm">
+        <div class="border-4 border-yellow-500 p-10 rounded-3xl bg-gray-800 shadow-[0_0_60px_rgba(234,179,8,0.6)] transform scale-100 transition-transform duration-500" id="celeb-box">
+            <h1 class="text-4xl md:text-6xl font-bold text-red-500 mb-4 animate-bounce">Congratulations!</h1>
+            <h2 class="text-2xl text-white mb-6">You have finished the task</h2>
+            <h3 class="text-2xl text-green-400 mb-8 ar-font font-bold">هذه هى نتائجك</h3>
+            
+            <div class="border-2 border-yellow-600 rounded-xl p-6 bg-gray-900 shadow-inner">
+                <p id="celeb-name" class="text-white text-3xl font-bold mb-3"></p>
+                <p id="celeb-score" class="text-yellow-400 text-5xl font-extrabold"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Header -->
+        <header class="glass-header sticky top-0 z-40 shadow-lg">
+            <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                <div>
+                    <h1 class="text-2xl font-bold text-green-800">MR. ALAA AL-NAGGAR <span class="text-yellow-600 text-lg ar-font">مستر علاء النجار</span></h1>
+                    <p class="text-sm text-gray-600 font-semibold tracking-wide">Story: The School Garden Project</p>
+                </div>
+                <div class="mt-2 md:mt-0 text-center md:text-right">
+                    <span id="header-model-name" class="bg-green-600 text-white text-sm font-bold px-4 py-1 rounded-full shadow-md">Select a Model</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Login / Selection Screen -->
+        <div id="login-screen" class="flex-grow flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-4xl border-t-8 border-green-600 animate-pop">
+                <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Student Login <span class="ar-font text-green-600">تسجيل الدخول</span></h2>
+                
+                <div class="mb-8">
+                    <label class="block text-gray-700 text-lg font-bold mb-2 ar-font text-right">Enter Your Name ادخل اسمك</label>
+                    <input type="text" id="student-name" class="shadow-inner appearance-none border-2 border-gray-200 rounded-xl w-full py-4 px-5 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-lg text-right" placeholder="...الاسم ثلاثي">
+                </div>
+
+                <div class="mb-8">
+                    <label class="block text-gray-700 text-lg font-bold mb-4 ar-font text-right">Select Exam Model اختر النموذج</label>
+                    <!-- Generated Grid for 20 Models -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3" id="model-buttons-container">
+                        <!-- Buttons injected via JS -->
+                    </div>
+                </div>
+
+                <div id="login-error" class="hidden bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded shadow-md ar-font text-center font-bold">Please enter your name first! من فضلك ادخل اسمك اولا</div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden container mx-auto px-4 py-8 max-w-4xl">
+            <div id="questions-container" class="space-y-8">
+                <!-- Questions injected via JS -->
+            </div>
+            
+            <div class="mt-12 text-center pb-12">
+                <button onclick="finishQuiz()" class="bg-gradient-to-r from-green-500 to-green-700 hover:from-green-600 hover:to-green-800 text-white font-bold py-5 px-16 rounded-full shadow-xl transform transition hover:scale-110 text-2xl border-4 border-white">
+                    Finish Exam إنهاء الامتحان
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden container mx-auto px-4 py-8 max-w-4xl">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden mb-8 animate-pop">
+                <div class="bg-green-800 p-8 text-white text-center border-b-8 border-yellow-500">
+                    <h2 class="text-4xl font-bold mb-2">Exam Results <span class="ar-font">نتيجة الامتحان</span></h2>
+                    <p id="result-student-name" class="text-2xl opacity-90 font-mono mt-2"></p>
+                </div>
+                <div class="p-10 text-center">
+                    <div class="inline-block p-8 rounded-full border-8 border-gray-100 bg-white shadow-lg mb-6">
+                        <span id="final-score" class="text-6xl font-extrabold text-green-700">0/0</span>
+                    </div>
+                    <p id="feedback-msg" class="text-3xl font-bold mb-6"></p>
+                    <div class="w-full bg-gray-200 rounded-full h-6 dark:bg-gray-300 overflow-hidden shadow-inner">
+                        <div id="progress-bar" class="bg-gradient-to-r from-green-500 to-green-700 h-6 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="corrections-container" class="space-y-6">
+                <!-- Wrong answers injected here -->
+            </div>
+
+            <div class="mt-10 text-center pb-10">
+                <button onclick="location.reload()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold py-4 px-10 rounded-xl shadow-lg transition transform hover:-translate-y-1">
+                    Try Another Model نموذج آخر
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="fixed bottom-0 w-full bg-gray-900 text-gray-300 py-3 text-center text-sm z-40 border-t-2 border-yellow-600 shadow-[0_-5px_15px_rgba(0,0,0,0.5)]">
+            <p class="ar-font font-bold">صمم بواسطة مستر علاء النجار 01500073600</p>
+        </footer>
+    </div>
+
+    <!-- Data & Logic -->
+    <script>
+        // --- Question Database (Based on PDF Answer Key & Text) ---
+        // 20 Models, 6 Qs each (4 MCQ + 2 Open)
+        const questionBank = [
+            // Model 1
+            { q: "Zeina noticed the playground was large but...", type: "mcq", options: ["colorful", "empty", "green", "noisy"], ans: "empty" },
+            { q: "Nancy thought the playground was...", type: "mcq", options: ["depressing", "exciting", "beautiful", "small"], ans: "depressing" },
+            { q: "Zeina admitted she didn't know how to...", type: "mcq", options: ["read", "write", "garden", "cook"], ans: "garden" },
+            { q: "Zeina wanted the students to be ... of the place.", type: "mcq", options: ["afraid", "proud", "ashamed", "tired"], ans: "proud" },
+            { q: "What did Zeina research online?", type: "text", ans: "School gardens", hint: "She looked up how to make these." },
+            { q: "Why do you think honesty is important for a leader?", type: "text", ans: "It builds trust", hint: "It helps people believe in you." },
+
+            // Model 2
+            { q: "Zeina wrote a simple...", type: "mcq", options: ["poem", "song", "proposal", "email"], ans: "proposal" },
+            { q: "Nancy was good with...", type: "mcq", options: ["painting", "tools", "music", "sports"], ans: "tools" },
+            { q: "Ms. Hoda is a ... teacher.", type: "mcq", options: ["math", "biology", "history", "art"], ans: "biology" },
+            { q: "Some students ... when Zeina spoke.", type: "mcq", options: ["cried", "laughed", "clapped", "danced"], ans: "laughed" },
+            { q: "How did Zeina show courage at the student council?", type: "text", ans: "She spoke though her hands were shaking", hint: "She spoke even though she was nervous." },
+            { q: "In your opinion, why is determination important when facing problems?", type: "text", ans: "She would have quit without it", hint: "It stops you from giving up." },
+
+            // Model 3
+            { q: "Zeina asked the community for...", type: "mcq", options: ["donations", "toys", "food", "books"], ans: "donations" },
+            { q: "Amal wanted to ... when plants died.", type: "mcq", options: ["sing", "quit", "travel", "sleep"], ans: "quit" },
+            { q: "They researched plants suitable for their...", type: "mcq", options: ["climate", "shoes", "bags", "desks"], ans: "climate" },
+            { q: "Zeina was ... about how money was used.", type: "mcq", options: ["secret", "honest", "angry", "sad"], ans: "honest" },
+            { q: "Why did some of the first plants die?", type: "text", ans: "It rained for two weeks", hint: "Think about the weather." },
+            { q: "What would happen if Zeina listened to the students who laughed at her?", type: "text", ans: "The project would stop", hint: "Would the garden exist?" },
+
+            // Model 4
+            { q: "The cafeteria used ... from the garden.", type: "mcq", options: ["plastic", "vegetables", "meat", "bread"], ans: "vegetables" },
+            { q: "Noha loved...", type: "mcq", options: ["painting", "running", "writing", "reading"], ans: "painting" },
+            { q: "Amal became a ... gardener.", type: "mcq", options: ["lazy", "dedicated", "weak", "scared"], ans: "dedicated" },
+            { q: "Being honest helps people ... you.", type: "mcq", options: ["trust", "hate", "fear", "forget"], ans: "trust" },
+            { q: "What does 'global responsibility' mean in the story?", type: "text", ans: "Using eco-friendly methods", hint: "Caring for the planet." },
+            { q: "How did the students' behavior change because of the garden?", type: "text", ans: "It made them proud", hint: "How did they feel about the school?" },
+
+            // Model 5
+            { q: "Nancy wanted to study...", type: "mcq", options: ["art", "agriculture", "math", "music"], ans: "agriculture" },
+            { q: "Zeina learned that leaders shouldn't ... anyone.", type: "mcq", options: ["help", "blame", "ask", "see"], ans: "blame" },
+            { q: "They used ... fertilizers.", type: "mcq", options: ["chemical", "natural", "harmful", "expensive"], ans: "natural" },
+            { q: "The garden became a shared...", type: "mcq", options: ["project", "secret", "mistake", "joke"], ans: "project" },
+            { q: "How did the students' behavior change because of the garden? (Repeat Context)", type: "text", ans: "They threw less trash and showed respect", hint: "Did they keep the place clean?" },
+            { q: "Why is it important for a leader to admit they are not perfect?", type: "text", ans: "It shows honesty and builds trust", hint: "It makes them more relatable and trustworthy." },
+
+            // Model 6
+            { q: "Zeina became president of the...", type: "mcq", options: ["art club", "student council", "sports team", "library"], ans: "student council" },
+            { q: "Zeina's ambition was to help students ... they could change the school.", type: "mcq", options: ["forget", "believe", "dream", "say"], ans: "believe" },
+            { q: "Zeina felt ... when students laughed.", type: "mcq", options: ["happy", "hurt", "proud", "tired"], ans: "hurt" },
+            { q: "Zeina believed the idea was ... it.", type: "mcq", options: ["worth", "below", "against", "past"], ans: "worth" },
+            { q: "Who was Zeina's first friend at school?", type: "text", ans: "Nancy", hint: "The girl good with tools." },
+            { q: "Do you agree that growth happens in people too? Explain.", type: "text", ans: "Yes character growth", hint: "People change and learn like plants grow." },
+
+            // Model 7
+            { q: "Zeina noticed the playground was...", type: "mcq", options: ["green", "gray", "blue", "red"], ans: "gray" },
+            { q: "Students threw ... on the ground.", type: "mcq", options: ["trash", "seeds", "water", "books"], ans: "trash" },
+            { q: "The garden became a ... of what they could do together.", type: "mcq", options: ["symbol", "toy", "game", "map"], ans: "symbol" },
+            { q: "Small ideas can lead to big...", type: "mcq", options: ["walls", "changes", "noises", "holes"], ans: "changes" },
+            { q: "What did Zeina tell the new students?", type: "text", ans: "Everyone has something special", hint: "About talents." },
+            { q: "Suggest another way to improve a school playground.", type: "text", ans: "Open Answer", hint: "Painting walls? More benches?" },
+
+            // Model 8
+            { q: "Zeina showed ... by asking for donations.", type: "mcq", options: ["initiative", "fear", "greed", "anger"], ans: "initiative" },
+            { q: "It rained for ... weeks.", type: "mcq", options: ["one", "two", "three", "four"], ans: "two" },
+            { q: "They built a better ... system.", type: "mcq", options: ["heating", "watering", "lighting", "sound"], ans: "watering" },
+            { q: "Zeina ignored the ... comment.", type: "mcq", options: ["nice", "negative", "funny", "loud"], ans: "negative" },
+            { q: "What did the team do to solve the rain problem?", type: "text", ans: "Researched plants for climate", hint: "They looked for plants that like rain." },
+            { q: "Why is teamwork better than working alone?", type: "text", ans: "Solving problems together", hint: "More minds are better than one." },
+
+            // Model 9
+            { q: "Zeina helped everyone feel ... about talents.", type: "mcq", options: ["sad", "confident", "bad", "weak"], ans: "confident" },
+            { q: "Sarah was very...", type: "mcq", options: ["messy", "organized", "loud", "late"], ans: "organized" },
+            { q: "Amal was...", type: "mcq", options: ["weak", "strong", "lazy", "sick"], ans: "strong" },
+            { q: "Zeina felt ... when plants died.", type: "mcq", options: ["happy", "disappointed", "excited", "bored"], ans: "disappointed" },
+            { q: "What talent did Noha have?", type: "text", ans: "Painting and Art", hint: "She made the garden beautiful." },
+            { q: "If you were in Zeina's team, what talent would you offer?", type: "text", ans: "Student Answer", hint: "Are you organized? Good at art?" },
+
+            // Model 10
+            { q: "The students started eating ... outside.", type: "mcq", options: ["dinner", "lunch", "breakfast", "supper"], ans: "lunch" },
+            { q: "They were surrounded by fresh...", type: "mcq", options: ["cars", "tomatoes", "books", "pens"], ans: "tomatoes" },
+            { q: "Natural fertilizers are...", type: "mcq", options: ["eco-friendly", "harmful", "toxic", "bad"], ans: "eco-friendly" },
+            { q: "Zeina worked with the team to find...", type: "mcq", options: ["shoes", "solutions", "trouble", "excuses"], ans: "solutions" },
+            { q: "How did the garden help the soil?", type: "text", ans: "Natural fertilizers No chemicals", hint: "They didn't use harmful things." },
+            { q: "Why is it important to use eco-friendly methods?", type: "text", ans: "To protect nature", hint: "To keep the earth safe." },
+
+            // Model 11
+            { q: "Zeina looked around the garden and...", type: "mcq", options: ["cried", "smiled", "yelled", "slept"], ans: "smiled" },
+            { q: "The garden was full of...", type: "mcq", options: ["life", "cars", "dust", "noise"], ans: "life" },
+            { q: "Amal came early to ... plants.", type: "mcq", options: ["cut", "water", "eat", "sell"], ans: "water" },
+            { q: "Zeina talked about her...", type: "mcq", options: ["strengths", "limits", "trash", "house"], ans: "limits" },
+            { q: "How did Noha make the garden beautiful?", type: "text", ans: "Signs and drawings", hint: "Using art." },
+            { q: "Why did the students throw less trash?", type: "text", ans: "They showed more respect", hint: "They cared about the place." },
+
+            // Model 12
+            { q: "Zeina learned leadership means...", type: "mcq", options: ["ignoring", "helping", "hurting", "watching"], ans: "helping" },
+            { q: "Growth happens when you show...", type: "mcq", options: ["fear", "courage", "anger", "doubt"], ans: "courage" },
+            { q: "The garden became a symbol of what students could do...", type: "mcq", options: ["alone", "together", "quietly", "quickly"], ans: "together" },
+            { q: "Zeina wanted to change the...", type: "mcq", options: ["cars", "world", "sky", "moon"], ans: "world" },
+            { q: "What was Zeina's new ambition?", type: "text", ans: "Help others and be honest", hint: "Changing more than just the garden." },
+            { q: "What does 'symbol' mean in the context of the garden?", type: "text", ans: "Achievement together", hint: "It represents success." },
+
+            // Model 13
+            { q: "The ground was all...", type: "mcq", options: ["grass", "concrete", "sand", "wood"], ans: "concrete" },
+            { q: "Zeina felt her idea was ... easy.", type: "mcq", options: ["very", "not", "too", "so"], ans: "not" },
+            { q: "You need ... when things go wrong.", type: "mcq", options: ["strength", "weakness", "luck", "laziness"], ans: "strength" },
+            { q: "Everyone has something ... to offer.", type: "mcq", options: ["bad", "special", "wrong", "boring"], ans: "special" },
+            { q: "Why were Zeina's hands shaking?", type: "text", ans: "Nervous", hint: "She was scared to speak." },
+            { q: "Why did Ms. Hoda help Zeina?", type: "text", ans: "She liked her determination", hint: "She saw Zeina really wanted it." },
+
+            // Model 14
+            { q: "They needed money for seeds and...", type: "mcq", options: ["soil", "candy", "paper", "toys"], ans: "soil" },
+            { q: "Zeina said, 'We can't ... now.'", type: "mcq", options: ["start", "stop", "eat", "play"], ans: "stop" },
+            { q: "The team learned to care for ... plants.", type: "mcq", options: ["same", "different", "no", "one"], ans: "different" },
+            { q: "They felt ... because they solved problems.", type: "mcq", options: ["sad", "proud", "angry", "scared"], ans: "proud" },
+            { q: "What did Zeina say to Amal when she wanted to quit?", type: "text", ans: "We can't stop now", hint: "Encouragement not to give up." },
+            { q: "How did the rain affect the project?", type: "text", ans: "Killed first plants", hint: "It was too much water." },
+
+            // Model 15
+            { q: "The garden project took ... months of hard work.", type: "mcq", options: ["two", "three", "four", "five"], ans: "three" },
+            { q: "Students from other classes started...", type: "mcq", options: ["leaving", "visiting", "shouting", "running"], ans: "visiting" },
+            { q: "They were no longer just...", type: "mcq", options: ["friends", "classmates", "people", "kids"], ans: "classmates" },
+            { q: "They were a team with a shared...", type: "mcq", options: ["lunch", "purpose", "book", "game"], ans: "purpose" },
+            { q: "What did students from other classes ask?", type: "text", ans: "How they could help", hint: "They wanted to join in." },
+            { q: "What is a 'shared purpose'?", type: "text", ans: "Common goal", hint: "Working for the same thing." },
+
+            // Model 16
+            { q: "Zeina was always...", type: "mcq", options: ["bored", "curious", "tired", "late"], ans: "curious" },
+            { q: "Zeina had an ... but didn't know if anyone would listen.", type: "mcq", options: ["apple", "idea", "accident", "animal"], ans: "idea" },
+            { q: "Zeina sat with Nancy at...", type: "mcq", options: ["dinner", "lunch", "home", "night"], ans: "lunch" },
+            { q: "Nancy looked ... when Zeina suggested a garden.", type: "mcq", options: ["sad", "surprised", "angry", "happy"], ans: "surprised" },
+            { q: "What did Zeina notice about the students on the first day?", type: "text", ans: "Playground was large empty gray", hint: "It looked boring." },
+            { q: "Why did Zeina choose a garden to improve the school?", type: "text", ans: "To bring the school together", hint: "To unite everyone." },
+
+            // Model 17
+            { q: "Zeina explained the good and ... sides.", type: "mcq", options: ["happy", "difficult", "easy", "fun"], ans: "difficult" },
+            { q: "Everyone deserves a nice place to...", type: "mcq", options: ["sleep", "learn", "cry", "hide"], ans: "learn" },
+            { q: "Zeina ... the student's rude comment.", type: "mcq", options: ["loved", "ignored", "wrote", "repeated"], ans: "ignored" },
+            { q: "Zeina felt confident in her...", type: "mcq", options: ["plan", "shoes", "hair", "car"], ans: "plan" },
+            { q: "Why did Zeina research school gardens online?", type: "text", ans: "Learn to manage", hint: "To know how to start." },
+            { q: "How did Zeina react to the negative comment?", type: "text", ans: "Ignored it", hint: "She didn't listen to it." },
+
+            // Model 18
+            { q: "Zeina showed ... by asking for money.", type: "mcq", options: ["fear", "initiative", "greed", "anger"], ans: "initiative" },
+            { q: "Amal had almost ... the project.", type: "mcq", options: ["won", "quit", "started", "led"], ans: "quit" },
+            { q: "Zeina didn't ... to be perfect.", type: "mcq", options: ["try", "pretend", "want", "like"], ans: "pretend" },
+            { q: "Zeina talked about her...", type: "mcq", options: ["strengths", "limits", "fears", "toys"], ans: "limits" },
+            { q: "How did Zeina show honesty regarding the donations?", type: "text", ans: "Honest about use", hint: "She told the truth about money." },
+            { q: "What did the team learn about their climate?", type: "text", ans: "Which plants grow best", hint: "Some plants like it, some don't." },
+
+            // Model 19
+            { q: "The garden ... the school.", type: "mcq", options: ["broke", "changed", "hurt", "closed"], ans: "changed" },
+            { q: "It rained for two...", type: "mcq", options: ["days", "weeks", "months", "years"], ans: "weeks" },
+            { q: "They protected plants from too much...", type: "mcq", options: ["sun", "rain", "wind", "snow"], ans: "rain" },
+            { q: "The team decided to change their...", type: "mcq", options: ["school", "plan", "name", "food"], ans: "plan" },
+            { q: "What was the biggest change Zeina noticed?", type: "text", ans: "Change in students", hint: "Not just the plants, but the people." },
+            { q: "Why did Amal become a dedicated gardener?", type: "text", ans: "Saw success leadership", hint: "She saw the garden working." },
+
+            // Model 20
+            { q: "Zeina learned about being a real...", type: "mcq", options: ["student", "leader", "teacher", "friend"], ans: "leader" },
+            { q: "When we work together with ... we solve problems.", type: "mcq", options: ["determination", "anger", "laziness", "haste"], ans: "determination" },
+            { q: "The garden became a symbol of what students could do...", type: "mcq", options: ["alone", "together", "quietly", "quickly"], ans: "together" },
+            { q: "Zeina wanted to change the...", type: "mcq", options: ["cars", "world", "sky", "moon"], ans: "world" },
+            { q: "What does a real leader do according to Zeina?", type: "text", ans: "Help others be honest", hint: "Support people and tell the truth." },
+            { q: "Give an example of a small idea leading to a big change.", type: "text", ans: "Garden changed the school", hint: "The main story of the text." }
+        ];
+
+        // --- Logic ---
+        let currentModel = [];
+        let answers = {};
+
+        // 1. Generate Model Buttons on Load
+        window.addEventListener('load', () => {
+            const btnContainer = document.getElementById('model-buttons-container');
+            
+            for (let i = 1; i <= 20; i++) {
+                const btn = document.createElement('button');
+                btn.className = "model-btn bg-white hover:bg-green-50 text-green-700 font-bold py-3 px-2 rounded-xl border-2 border-green-200 shadow-sm hover:shadow-md transition text-center";
+                btn.onclick = () => startQuiz(i);
+                btn.innerHTML = `Model ${i}`;
+                btnContainer.appendChild(btn);
+            }
+
+            // Intro Countdown
+            let count = 3;
+            const counter = document.getElementById('countdown');
+            const interval = setInterval(() => {
+                count--;
+                counter.innerText = count;
+                if (count <= 0) {
+                    clearInterval(interval);
+                    document.getElementById('intro-overlay').classList.add('fade-out');
+                    setTimeout(() => {
+                        document.getElementById('intro-overlay').style.display = 'none';
+                        document.getElementById('main-app').classList.remove('hidden');
+                        document.getElementById('main-app').classList.add('animate-pop');
+                    }, 1000);
+                }
+            }, 1000);
+        });
+
+        // 2. Start Quiz Logic
+        function startQuiz(modelId) {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            document.getElementById('header-model-name').innerText = `Model ${modelId}`;
+            
+            // Get 6 questions for the selected model
+            const startIndex = (modelId - 1) * 6;
+            currentModel = questionBank.slice(startIndex, startIndex + 6);
+            
+            renderQuestions();
+            window.scrollTo(0, 0);
+        }
+
+        // 3. Render Questions
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            currentModel.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-lg p-6 card-hover border-l-8 border-yellow-500 relative";
+                
+                const qNum = document.createElement('span');
+                qNum.className = "absolute top-4 right-4 text-gray-200 font-bold text-4xl select-none";
+                qNum.innerText = index + 1;
+
+                const qText = document.createElement('h3');
+                qText.className = "text-xl md:text-2xl font-bold text-gray-800 mb-6 pr-10";
+                qText.innerText = item.q;
+
+                card.appendChild(qNum);
+                card.appendChild(qText);
+
+                if (item.type === 'mcq') {
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
+                    
+                    item.options.forEach((opt, optIndex) => {
+                        const wrapper = document.createElement('div');
+                        const input = document.createElement('input');
+                        input.type = 'radio';
+                        input.name = `q-${index}`;
+                        input.id = `q-${index}-opt-${optIndex}`;
+                        input.value = opt;
+                        input.className = "hidden peer"; // Add peer class for Tailwind
+                        input.onchange = () => answers[index] = opt;
+
+                        const label = document.createElement('label');
+                        label.htmlFor = `q-${index}-opt-${optIndex}`;
+                        label.className = "block p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:bg-green-50 text-center transition select-none font-semibold text-gray-700 peer-checked:bg-green-100 peer-checked:border-green-500 peer-checked:text-green-800";
+                        label.innerText = opt;
+
+                        wrapper.appendChild(input);
+                        wrapper.appendChild(label);
+                        optionsDiv.appendChild(wrapper);
+                    });
+                    card.appendChild(optionsDiv);
+                } else {
+                    const inputContainer = document.createElement('div');
+                    
+                    const input = document.createElement('input');
+                    input.type = "text";
+                    input.className = "w-full p-4 text-lg border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-green-200 focus:border-green-500 focus:outline-none transition shadow-inner bg-gray-50 mb-2";
+                    input.placeholder = "Type your answer here...";
+                    input.oninput = (e) => answers[index] = e.target.value;
+                    
+                    const hintBtn = document.createElement('button');
+                    hintBtn.className = "text-sm text-green-600 hover:text-green-800 font-semibold mt-1 flex items-center focus:outline-none transition-colors duration-200";
+                    hintBtn.innerHTML = "💡 Show Hint";
+                    hintBtn.onclick = (e) => {
+                        e.preventDefault();
+                        // Toggle hint visibility
+                        let hintText = hintBtn.nextSibling;
+                        if(!hintText || hintText.className !== "hint-text") {
+                            hintText = document.createElement('span');
+                            hintText.className = "hint-text text-gray-600 ml-2 text-sm italic animate-pop block mt-1 p-2 bg-green-50 rounded border border-green-100";
+                            hintText.innerText = item.hint || "Think carefully about the story details.";
+                            hintBtn.parentNode.appendChild(hintText);
+                            hintBtn.innerHTML = "💡 Hide Hint";
+                        } else {
+                            hintText.remove();
+                            hintBtn.innerHTML = "💡 Show Hint";
+                        }
+                    };
+
+                    inputContainer.appendChild(input);
+                    inputContainer.appendChild(hintBtn);
+                    card.appendChild(inputContainer);
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        // 4. Grading Logic
+        function finishQuiz() {
+            let score = 0;
+            let total = currentModel.length;
+            let corrections = [];
+
+            currentModel.forEach((item, index) => {
+                let userAns = answers[index] || "";
+                let correctAns = item.ans;
+                let isCorrect = false;
+
+                if (item.type === 'mcq') {
+                    if (userAns === correctAns) isCorrect = true;
+                } else {
+                    // Fuzzy Text Matching
+                    const clean = (str) => str.toLowerCase().replace(/['".,/#!$%^&*;:{}=\-_`~()]/g,"").replace(/\s+/g, " ").trim();
+                    const uClean = clean(userAns);
+                    const cClean = clean(correctAns);
+                    
+                    const uWords = uClean.split(' ');
+                    const cWords = cClean.split(' ');
+                    let matches = 0;
+                    uWords.forEach(w => {
+                        if (cWords.includes(w)) matches++;
+                    });
+
+                    // 50% match requirement
+                    if (cWords.length > 0 && (matches / cWords.length) >= 0.5) isCorrect = true;
+                }
+
+                if (isCorrect) {
+                    score++;
+                } else {
+                    corrections.push({
+                        q: item.q,
+                        user: userAns || "No Answer",
+                        correct: correctAns
+                    });
+                }
+            });
+
+            // Show Celebration Toast
+            const celeb = document.getElementById('celebration-overlay');
+            const name = document.getElementById('student-name').value;
+            
+            document.getElementById('celeb-name').innerText = name;
+            document.getElementById('celeb-score').innerText = `${score} / ${total}`;
+            
+            celeb.classList.remove('hidden');
+
+            setTimeout(() => {
+                celeb.classList.add('hidden');
+                showResults(score, total, corrections, name);
+            }, 4000);
+        }
+
+        function showResults(score, total, corrections, name) {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            document.getElementById('result-student-name').innerText = name;
+            document.getElementById('final-score').innerText = `${score} / ${total}`;
+            
+            const percentage = (score / total) * 100;
+            // Animate progress bar
+            setTimeout(() => {
+                document.getElementById('progress-bar').style.width = `${percentage}%`;
+            }, 300);
+            
+            let feedback = "";
+            let color = "";
+            if (percentage === 100) {
+                feedback = "🌟 Excellent! Outstanding Work!";
+                color = "text-yellow-500";
+            } else if (percentage >= 75) {
+                feedback = "👍 Good job! Keep it up!";
+                color = "text-green-600";
+            } else if (percentage >= 50) {
+                feedback = "💪 Not bad! But you can do better.";
+                color = "text-blue-600";
+            } else {
+                feedback = "📚 Keep practicing, don't give up!";
+                color = "text-red-500";
+            }
+            
+            const fbElem = document.getElementById('feedback-msg');
+            fbElem.innerText = feedback;
+            fbElem.className = `text-3xl font-bold mb-4 ${color}`;
+
+            // Render corrections
+            const corrContainer = document.getElementById('corrections-container');
+            corrContainer.innerHTML = ''; 
+
+            if (corrections.length === 0) {
+                corrContainer.innerHTML = '<div class="text-center text-green-600 text-2xl font-bold py-10 bg-green-50 rounded-2xl border-2 border-green-200">🎉 All answers are correct! You are a master! 🎉</div>';
+            } else {
+                const header = document.createElement('h3');
+                header.className = "text-2xl font-bold text-gray-700 border-b-2 border-gray-200 pb-4 mb-6 flex items-center";
+                header.innerHTML = '<span class="text-3xl mr-2">🧐</span> Review Incorrect Answers <span class="ar-font ml-2 text-xl text-gray-500">مراجعة الأخطاء</span>';
+                corrContainer.appendChild(header);
+
+                corrections.forEach(c => {
+                    const box = document.createElement('div');
+                    box.className = "bg-white p-6 rounded-2xl shadow-md border-l-8 border-red-500 mb-6";
+                    
+                    const qt = document.createElement('p');
+                    qt.className = "font-bold text-gray-800 mb-4 text-lg border-b pb-2";
+                    qt.innerText = c.q;
+
+                    const wrong = document.createElement('div');
+                    wrong.className = "text-red-600 mb-2 font-mono bg-red-50 p-3 rounded-lg border border-red-100";
+                    wrong.innerHTML = `<span class="font-bold">Your Answer:</span> ${c.user}`;
+
+                    const right = document.createElement('div');
+                    right.className = "text-green-700 font-bold font-mono bg-green-50 p-3 rounded-lg border border-green-100";
+                    right.innerHTML = `<span class="font-bold">Correct Answer:</span> ${c.correct}`;
+
+                    box.appendChild(qt);
+                    box.appendChild(wrong);
+                    box.appendChild(right);
+                    corrContainer.appendChild(box);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
